@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="唐雪迪（Dawnie）的个人主页，记录合成生物学科研软件与 AI 助手开发。"><link rel="alternate" type="application/rss+xml" title="Dawnie — 中文 RSS" href="/zh/rss.xml"><title>iSynHub / GPCS：可溯源的合成生物学表征数据与多模型 AI 科研助手 | DAWNIE</title><link rel="icon" type="image/png" sizes="32x32" href="/_astro/faviconCobalt.BzS0m2g1.png" data-site-favicon data-cobalt="/_astro/faviconCobalt.BzS0m2g1.png" data-cobalt-dark="/_astro/faviconCobaltDark.BkX6GFoK.png" data-amber="/_astro/faviconAmber.DPMeeECW.png" data-amber-dark="/_astro/faviconAmberDark.DbYgAvQI.png"><script>
+      try {
+        if (localStorage.getItem('dawnie-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('dawnie-palette') === 'amber') document.documentElement.dataset.palette = 'amber';
+      } catch { /* Defaults stay available when storage is unavailable. */ }
+    </script><link rel="stylesheet" href="/_astro/ArticlePage.DrA6wDeF.css"><style>.blog-series-index{flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:22px;font-size:13px;display:flex}.blog-series-index>span{color:var(--muted);font-family:var(--mono)}.blog-series-index small{color:var(--muted)}.article-series-summary,.series-position{color:var(--muted);font-size:13px}.article-series-navigation{border-top:1px solid var(--line);margin-top:48px;padding-top:24px}.article-series-navigation h2{margin:0;font-size:20px}.article-series-navigation .series-position{margin:6px 0 16px}.series-toc{padding-left:24px}.series-toc li{margin:7px 0}.series-toc a[aria-current=page]{font-weight:700;text-decoration-thickness:2px}.series-neighbors{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:24px;display:grid}.series-neighbors a{overflow-wrap:anywhere;display:block}.series-neighbors a span{color:var(--muted);margin-bottom:5px;font-size:12px;display:block}.series-neighbors a[rel=next]{text-align:right;grid-column:2}.series-articles{margin-top:32px;padding-left:26px}.series-articles li{margin:28px 0;padding-left:8px}.series-articles h2{overflow-wrap:anywhere;margin:0 0 8px;font-size:23px;line-height:1.4}.series-articles p{color:var(--muted);font:15px/1.7 Arial,Microsoft YaHei,sans-serif}@media (width<=650px){.series-neighbors{grid-template-columns:minmax(0,1fr)}.series-neighbors a[rel=next]{text-align:left;grid-column:auto}.series-articles h2{font-size:20px}}
+</style><link rel="stylesheet" href="/_astro/ShellLayout.3MdLheCy.css"></head><body><a class="skip-link" href="#main">跳转到正文</a><div class="site-shell"><main id="main"><article class="article-page"><a class="home-heading" href="/zh/blog/">← 全部文章</a><p class="command-echo">guest@dawnie:~/blog$ read isynhub-gpcs-case-study</p><h1>iSynHub / GPCS：可溯源的合成生物学表征数据与多模型 AI 科研助手</h1><p class="article-summary">一项科研工程案例研究：介绍如何构建关联测量来源的遗传元件表征数据库（约 15,000 条资源记录）、FastAPI 检索与导出服务层，以及多模型工具调用 LLM 科研助手。</p><div class="article-dates"><span>创建于 <time datetime="2026-12-15T00:00:00.000Z">2026年12月15日 UTC</time></span><span>发表于 <time datetime="2026-12-16T00:00:00.000Z">2026年12月16日 UTC</time></span></div><div class="tag-list article-tags" aria-label="标签"><a href="/zh/blog/#blog?tag=research-software">research-software</a><a href="/zh/blog/#blog?tag=synthetic-biology">synthetic-biology</a><a href="/zh/blog/#blog?tag=databases">databases</a><a href="/zh/blog/#blog?tag=llm-agents">llm-agents</a><a href="/zh/blog/#blog?tag=provenance">provenance</a></div><div class="article-body"><h2 id="为什么要构建-isynhub--gpcs">为什么要构建 iSynHub / GPCS</h2>
+<p>在合成生物学中，同一个遗传元件在不同的构建体、宿主底盘和实验条件下，可能表现出截然不同的活性。然而，表征测量结果往往仍以扁平表格或孤立均值的形式保存。一旦测量数据与遗传上下文、测定方案（assay protocol）和参考校准信息脱节，无论是科研人员还是 AI 系统，都很难判断两条记录是否具备可比性、能否安全复用。</p>
+<p>在中国科学院大学（UCAS）／中国科学院深圳先进技术研究院合成生物学研究所（iSynBio）定量合成生物学全国重点实验室攻读硕士期间，我深度参与并全面接管了 <strong>iSynHub / GPCS（Genetic Parts Calibration System）</strong> 的开发工作——主导重构了 <code>GPCS-Web</code>，接手维护并演进核心数据模型与 FastAPI 检索导出服务，并从零构建了多模型工具调用 AI 科研助手 <code>GPCS-Assistant</code>。</p>
+<figure>
+<video controls playsinline preload="none" poster="/blog-assets/065564fa9b11bafe173711c2b13206b979f23a82fa4b286281bfbafbbfaa3ef4.webp" width="1280" height="720" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;">
+  <source src="/blog-assets/2391f5fc3ed0ebcd246ab4638a3ef88e1fd4b0958dc375714a4bb36605123a79.mp4" type="video/mp4" />
+</video>
+<figcaption style="margin-top:8px;color:var(--muted);font-size:13px;">在 GPCS 中将微孔板实验读数追溯回构建体上下文与遗传元件。</figcaption>
+</figure>
+<h2 id="数据建模与测量溯源保留">数据建模与测量溯源保留</h2>
+<p>我们在 SQLite（<code>GPCS Core</code>）中将表征数据拆分为四个相互关联的层级：</p>
+<ol>
+<li><strong>元件身份与功能标签</strong>：记录规范序列注释与可扩展元数据，随着新型序列元件不断表征可持续扩充。</li>
+<li><strong>遗传上下文</strong>：记录构建体结构、载体骨架、质粒和宿主底盘。</li>
+<li><strong>表征实验与测定方案</strong>：记录具体实验条件、测定流程与参考校准品。</li>
+<li><strong>单样本观测值与质量标记</strong>：保留每个样本或单菌落的原始观测值（包括背景扣除后接近零的负值），并与源实验的质量标记（quality flags）一并留存。</li>
+</ol>
+<p>我作为<strong>唯一第一作者</strong>撰写的投稿论文（目前正于<a href="https://www.synbioj.com/en/home/">《合成生物学》</a>接受专家同行评审）描述了该数据库的首版发布规模：共整合约 <strong>15,000 条资源记录</strong>（涵盖遗传元件、载体骨架与质粒），其中 <strong>1,041 个已表征元件</strong>具备完整的序列注释、功能标签、明确遗传上下文与实验测量记录；系统共登记 <strong>9 种底盘系统</strong>，元件级实验记录覆盖其中 <strong>5 种</strong>。</p>
+<h2 id="为什么保留单样本观测值至关重要以酿酒酵母为例">为什么保留单样本观测值至关重要：以酿酒酵母为例</h2>
+<p>在一项多条件酿酒酵母（<em>Saccharomyces cerevisiae</em>）启动子表征案例中，条件均值非常接近的启动子，其单菌落测量分布却存在显著差异。保留单样本观测值（含背景扣除后的近零负值）及其源实验质量标记，使这种异质性能够在结构化导出包中清晰呈现，并支持研究人员一路追溯至原始实验记录。</p>
+<h2 id="从结构化数据库到多模型工具调用助手">从结构化数据库到多模型工具调用助手</h2>
+<p>在 <code>GPCS Core</code> 之上，我们通过强类型的 FastAPI 服务层（<code>GPCS-API</code>）同时支撑重构后的网页界面（<code>GPCS-Web</code>）与多模型科研助手（<code>GPCS-Assistant</code>），让研究人员既可以在网页端检索并导出可复现数据包，也能使用 API 模型或本地部署模型查证实验记录。</p>
+<figure>
+<svg viewBox="0 0 760 392" role="img" aria-label="iSynHub 与 GPCS 系统架构流程图：GPCS Assistant 与 GPCS Web 通过 GPCS API 访问 GPCS Core SQLite 核心库" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-family:Arial,'Microsoft YaHei',sans-serif;">
+  <defs>
+    <marker id="gpcs-arrow-zh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)" />
+    </marker>
+  </defs>
+  <!-- 顶层：交互与助手层 -->
+  <rect x="24" y="20" width="348" height="92" rx="8" fill="var(--bg)" stroke="var(--user)" stroke-width="1.6" />
+  <text x="198" y="47" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Assistant（从零构建）</text>
+  <text x="198" y="70" text-anchor="middle" font-size="12" fill="var(--muted)">DeepSeek / GLM API + Ollama 本地部署</text>
+  <text x="198" y="92" text-anchor="middle" font-size="12" fill="var(--muted)">SQLite 会话与辅助整理草稿持久化</text>
+  <rect x="400" y="20" width="336" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+  <text x="568" y="47" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Web（重构网页界面）</text>
+  <text x="568" y="70" text-anchor="middle" font-size="12" fill="var(--muted)">浏览元件、测定方案与溯源记录</text>
+  <text x="568" y="92" text-anchor="middle" font-size="12" fill="var(--muted)">导出结构化数据分析包</text>
+  <!-- 箭头：交互层 -> API 层 -->
+  <line x1="198" y1="112" x2="198" y2="156" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-zh)" />
+  <text x="210" y="139" font-size="11.5" fill="var(--muted)">结构化工具调用</text>
+  <line x1="568" y1="112" x2="568" y2="156" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-zh)" />
+  <text x="580" y="139" font-size="11.5" fill="var(--muted)">HTTP / JSON</text>
+  <!-- 中层：FastAPI 服务层 -->
+  <rect x="88" y="160" width="584" height="70" rx="8" fill="var(--bg)" stroke="var(--user)" stroke-width="1.5" />
+  <text x="380" y="187" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS API（Python / FastAPI）</text>
+  <text x="380" y="211" text-anchor="middle" font-size="12" fill="var(--muted)">只读检索接口  •  实验方案与校准追溯  •  结构化数据包导出</text>
+  <!-- 箭头：API 层 -> 核心库 -->
+  <line x1="380" y1="230" x2="380" y2="272" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-zh)" />
+  <text x="392" y="256" font-size="11.5" fill="var(--muted)">只读 SQLite 查询</text>
+  <!-- 底层：GPCS Core 数据层 -->
+  <rect x="24" y="276" width="712" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+  <text x="380" y="300" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Core / iSynHub（SQLite 核心库）</text>
+  <rect x="40" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="120.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">元件身份</text>
+  <text x="120.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">序列注释与功能标签</text>
+  <rect x="213" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="293.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">遗传上下文</text>
+  <text x="293.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">构建体、载体与底盘</text>
+  <rect x="386" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="466.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">实验与测定方案</text>
+  <text x="466.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">实验条件与参考校准</text>
+  <rect x="559" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="639.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">单样本观测值</text>
+  <text x="639.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">含质量标记与近零负值</text>
+</svg>
+</figure>
+<ul>
+<li><strong>GPCS API</strong> 提供针对遗传元件、实验、测定方案与校准参考的只读检索接口，并支持导出结构化数据包，方便在外部 Notebook 中复现下游分析。</li>
+<li><strong>GPCS Web</strong> 提供网页交互界面，帮助实验和计算研究人员查看元件、方案及带溯源信息的测量结果。</li>
+<li><strong>GPCS Assistant</strong> 将 DeepSeek、GLM 等主流模型 API 以及 Ollama 本地部署模型接入 FastAPI 检索工具，并使用 SQLite 持久化保存对话记录与辅助数据整理草稿，确保回答都能追溯到对应的实验与方案。</li>
+</ul>
+<h2 id="我希望在博士阶段深入研究的开放问题">我希望在博士阶段深入研究的开放问题</h2>
+<ol>
+<li><strong>跨方案可比性约束</strong>：工具调用模型可以轻松查出同一启动子的两条记录，即便它们来自不同宿主底盘或互不兼容的校准方案，仍可能直接做横向比较。我希望研究如何用形式化的溯源规则来约束这类不合理对比。</li>
+<li><strong>证据缺失与不确定性表达</strong>：当查询落入尚未有实测记录的底盘，或命中带有质量提示的观测数据时，无论是 API 模型还是轻量级本地模型，都可能生成看似流畅但缺乏依据的回答。我希望系统检验助手何时应当指出缺口、说明局限或主动拒答。</li>
+<li><strong>随模式演化的可复现评测</strong>：随着新功能标签与新测定类型不断加入数据库，我希望构建可复现的评测框架，检验科研助手在模式演化过程中是否真正利用了测量溯源信息并捕捉到了样本分布差异。</li>
+</ol>
+<h2 id="开源代码与联系">开源代码与联系</h2>
+<p><em>系统架构与源码均已在 GitHub 公开；机构内部原始实验数据因权限原因部分受限。</em></p>
+<ul>
+<li><a href="https://github.com/dawn5t/GPCS">GPCS Core</a>：数据模型与检索</li>
+<li><a href="https://github.com/dawn5t/GPCS-API">GPCS API</a>：FastAPI 检索与导出服务</li>
+<li><a href="https://github.com/dawn5t/GPCS-Assistant">GPCS Assistant</a>：多模型 AI 科研助手</li>
+<li><a href="https://github.com/dawn5t/GPCS-Web">GPCS Web</a>：网页界面</li>
+</ul>
+<p>联系作者：<a href="mailto:tangxuedi24@mails.ucas.ac.cn">唐雪迪（Xuedi Tang）</a>。</p>
+</div><a class="return-link" href="/zh/blog/">← 全部文章</a></article></main><footer class="terminal-footer"><span>DAWNIE</span><div class="footer-controls"><a class="language-link" data-language-link href="/blog/isynhub-gpcs-case-study/" lang="en">EN</a><button type="button" data-theme-toggle data-light-label="浅色模式" data-dark-label="深色模式" aria-label="深色模式"><span data-theme-label>深色</span></button><button type="button" data-palette-toggle data-warm-label="暖调" data-cool-label="冷调" data-switch-to-amber="暖调配色" data-switch-to-cobalt="冷调配色" aria-label="暖调配色" hidden>暖调</button><script type="module">var e=document.querySelector(`[data-palette-toggle]`),t=document.querySelector(`[data-site-favicon]`);if(e&&t){let n=document.documentElement,r=matchMedia(`(prefers-color-scheme: dark)`);function i(e,t){let i=n.dataset.palette===`amber`,a=i?`amber`:`cobalt`,o=r.matches?`${a}Dark`:a,s=t.dataset[o],c=i?e.dataset.switchToCobalt:e.dataset.switchToAmber,l=i?e.dataset.coolLabel:e.dataset.warmLabel;s&&t.getAttribute(`href`)!==s&&t.setAttribute(`href`,s),c&&e.setAttribute(`aria-label`,c),l&&(e.textContent=l)}e.hidden=!1,i(e,t),r.addEventListener(`change`,()=>i(e,t)),e.addEventListener(`click`,()=>{let r=n.dataset.palette===`amber`?`cobalt`:`amber`;n.dataset.palette=r;try{localStorage.setItem(`dawnie-palette`,r)}catch{}i(e,t)})}</script><a href="/zh/">首页</a></div></footer></div></body><script type="module">var e=document.querySelector(`[data-theme-toggle]`),t=document.querySelector(`[data-language-link]`);if(e){let t=e.querySelector(`[data-theme-label]`),n=()=>{let n=document.documentElement.dataset.theme===`dark`,r=n?e.dataset.lightLabel??``:e.dataset.darkLabel??``;e.setAttribute(`aria-label`,r),t&&(t.textContent=n?document.documentElement.lang===`zh`?`浅色`:`Light`:document.documentElement.lang===`zh`?`深色`:`Dark`)};n(),e.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme!==`dark`;e?document.documentElement.dataset.theme=`dark`:delete document.documentElement.dataset.theme;try{localStorage.setItem(`dawnie-theme`,e?`dark`:`light`)}catch{}n()})}if(t){let e=()=>{let e=new URL(t.getAttribute(`href`).split(`#`)[0],location.origin);e.hash=location.hash,t.href=e.pathname+e.search+e.hash};e(),window.addEventListener(`popstate`,e),window.addEventListener(`hashchange`,e),document.addEventListener(`blog-filtered`,e),document.addEventListener(`terminal-route`,e)}</script></html>

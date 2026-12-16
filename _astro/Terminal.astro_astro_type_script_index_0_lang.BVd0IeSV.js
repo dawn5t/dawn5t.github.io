@@ -1,9 +1,9 @@
-import{a as e,i as t,n,o as r,t as i}from"./blogBrowse.D4h7KQU3.js";var a=[{title:`GPCS — Genetic Parts Calibration System`,summary:{en:`Research software for organizing genetic parts, experimental data, and lab methods, with an AI assistant for exploring the database.`,zh:`面向合成生物学的科研软件，用于整理遗传元件、实验数据和实验方法，并通过 AI 助手查询数据库。`},repositories:[{name:`GPCS Core`,href:`https://gitee.com/dawniexxD/GPCS`,purpose:{en:`Data models and search`,zh:`数据模型与检索`}},{name:`GPCS API`,href:`https://gitee.com/dawniexxD/GPCS-API`,purpose:{en:`Service endpoints`,zh:`服务接口`}},{name:`GPCS Assistant`,href:`https://gitee.com/dawniexxD/GPCS-Assistant`,purpose:{en:`AI research assistant`,zh:`AI 科研助手`}},{name:`GPCS Web`,href:`https://gitee.com/dawniexxD/GPCS-Web`,purpose:{en:`Web interface`,zh:`网页界面`}}]}];function o(e){let t=e.trim().split(/\s+/).filter(Boolean);return{name:(t.shift()??``).toLowerCase(),arguments:t}}var s=[`help`,`exit`,`home`,`bio`,`about`,`experience`,`projects`,`skills`,`blog`,`tree`,`ls`,`cd`,`cat`,`read`,`search`,`rss`,`contact`,`clear`],c={en:`bio / about        about me
+import{a as e,i as t,n,o as r,t as i}from"./blogBrowse.D4h7KQU3.js";var a=[{title:`iSynHub / GPCS — Genetic Parts Calibration System`,summary:{en:`A provenance-linked genetic part characterization database with ~15,000 resource records and 1,041 characterized parts. It registers 9 chassis systems, with measurements across 5 of them. FastAPI provides read-only retrieval and export endpoints. A multi-model research assistant calls these tools and supports API models such as DeepSeek and GLM alongside Ollama deployments.`,zh:`可追溯测量来源的遗传元件表征数据库，收录约 15,000 条资源记录和 1,041 个已表征元件。登记了 9 种底盘系统，测量记录覆盖其中 5 种。FastAPI 提供只读检索与导出接口，供多模型科研助手调用。助手支持 DeepSeek、GLM 等模型 API 和 Ollama 本地部署。`},demo:{en:{src:`/blog-assets/bc99a90224c47e7b029862d1fa248f598506f4f14783cbc6e6c9e13b10893c4e.mp4`,poster:`/blog-assets/be66353920b1d7aeb42d0c17d287e691f96e28ade09bc3fe9a30f668b34cb517.webp`},zh:{src:`/blog-assets/2391f5fc3ed0ebcd246ab4638a3ef88e1fd4b0958dc375714a4bb36605123a79.mp4`,poster:`/blog-assets/065564fa9b11bafe173711c2b13206b979f23a82fa4b286281bfbafbbfaa3ef4.webp`}},repositories:[{name:`GPCS Core`,href:`https://github.com/dawn5t/GPCS`,purpose:{en:`Data models and search`,zh:`数据模型与检索`}},{name:`GPCS API`,href:`https://github.com/dawn5t/GPCS-API`,purpose:{en:`Service endpoints`,zh:`服务接口`}},{name:`GPCS Assistant`,href:`https://github.com/dawn5t/GPCS-Assistant`,purpose:{en:`Multi-model AI research assistant`,zh:`多模型 AI 科研助手`}},{name:`GPCS Web`,href:`https://github.com/dawn5t/GPCS-Web`,purpose:{en:`Web interface`,zh:`网页界面`}}]}];function o(e){let t=e.trim().split(/\s+/).filter(Boolean);return{name:(t.shift()??``).toLowerCase(),arguments:t}}var s=[`help`,`exit`,`home`,`bio`,`about`,`experience`,`projects`,`skills`,`blog`,`tree`,`ls`,`cd`,`cat`,`read`,`search`,`rss`,`contact`,`clear`],c={en:`bio / about        about me
 experience         work & learning
 projects           project collection
 skills             skills and tools
 blog [--tag NAME]  writing index
-search WORDS       search approved writing
+search WORDS       search published writing
 read SLUG          open an article
 tree / ls          explore the directory
 cd blog            enter a section
@@ -17,7 +17,7 @@ experience         经历
 projects           项目
 skills             技能
 blog [--tag 名称]  文章目录
-search 关键词       搜索已公开文章
+search 关键词       搜索已发布文章
 read SLUG          阅读文章
 tree / ls          浏览目录
 cd blog            进入栏目

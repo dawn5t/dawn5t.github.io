@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="Xuedi Tang (Dawnie) builds research software and AI assistants for synthetic biology."><link rel="alternate" type="application/rss+xml" title="Dawnie — English RSS" href="/rss.xml"><title>iSynHub / GPCS: Provenance-Linked Synthetic Biology Data and Multi-Model AI Assistants | DAWNIE</title><link rel="icon" type="image/png" sizes="32x32" href="/_astro/faviconCobalt.BzS0m2g1.png" data-site-favicon data-cobalt="/_astro/faviconCobalt.BzS0m2g1.png" data-cobalt-dark="/_astro/faviconCobaltDark.BkX6GFoK.png" data-amber="/_astro/faviconAmber.DPMeeECW.png" data-amber-dark="/_astro/faviconAmberDark.DbYgAvQI.png"><script>
+      try {
+        if (localStorage.getItem('dawnie-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('dawnie-palette') === 'amber') document.documentElement.dataset.palette = 'amber';
+      } catch { /* Defaults stay available when storage is unavailable. */ }
+    </script><link rel="stylesheet" href="/_astro/ArticlePage.DrA6wDeF.css"><style>.blog-series-index{flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:22px;font-size:13px;display:flex}.blog-series-index>span{color:var(--muted);font-family:var(--mono)}.blog-series-index small{color:var(--muted)}.article-series-summary,.series-position{color:var(--muted);font-size:13px}.article-series-navigation{border-top:1px solid var(--line);margin-top:48px;padding-top:24px}.article-series-navigation h2{margin:0;font-size:20px}.article-series-navigation .series-position{margin:6px 0 16px}.series-toc{padding-left:24px}.series-toc li{margin:7px 0}.series-toc a[aria-current=page]{font-weight:700;text-decoration-thickness:2px}.series-neighbors{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:24px;display:grid}.series-neighbors a{overflow-wrap:anywhere;display:block}.series-neighbors a span{color:var(--muted);margin-bottom:5px;font-size:12px;display:block}.series-neighbors a[rel=next]{text-align:right;grid-column:2}.series-articles{margin-top:32px;padding-left:26px}.series-articles li{margin:28px 0;padding-left:8px}.series-articles h2{overflow-wrap:anywhere;margin:0 0 8px;font-size:23px;line-height:1.4}.series-articles p{color:var(--muted);font:15px/1.7 Arial,Microsoft YaHei,sans-serif}@media (width<=650px){.series-neighbors{grid-template-columns:minmax(0,1fr)}.series-neighbors a[rel=next]{text-align:left;grid-column:auto}.series-articles h2{font-size:20px}}
+</style><link rel="stylesheet" href="/_astro/ShellLayout.3MdLheCy.css"></head><body><a class="skip-link" href="#main">Skip to content</a><div class="site-shell"><main id="main"><article class="article-page"><a class="home-heading" href="/blog/">← all writing</a><p class="command-echo">guest@dawnie:~/blog$ read isynhub-gpcs-case-study</p><h1>iSynHub / GPCS: Provenance-Linked Synthetic Biology Data and Multi-Model AI Assistants</h1><p class="article-summary">A research engineering case study on building a provenance-linked genetic part characterization database (~15,000 resource records), a FastAPI retrieval layer, and a multi-model tool-calling LLM research assistant.</p><div class="article-dates"><span>Created <time datetime="2026-12-15T00:00:00.000Z">Dec 15, 2026 UTC</time></span><span>Published <time datetime="2026-12-16T00:00:00.000Z">Dec 16, 2026 UTC</time></span></div><div class="tag-list article-tags" aria-label="Tags"><a href="/blog/#blog?tag=research-software">research-software</a><a href="/blog/#blog?tag=synthetic-biology">synthetic-biology</a><a href="/blog/#blog?tag=databases">databases</a><a href="/blog/#blog?tag=llm-agents">llm-agents</a><a href="/blog/#blog?tag=provenance">provenance</a></div><div class="article-body"><h2 id="why-we-built-isynhub--gpcs">Why We Built iSynHub / GPCS</h2>
+<p>In synthetic biology, a genetic part can behave differently across constructs, host organisms, and assay setups. Characterization measurements are often stored as flat spreadsheets or isolated means. When a measurement loses its genetic context, assay protocol, or reference calibration, researchers and AI systems have a harder time judging whether they can compare or reuse it.</p>
+<p>During my M.Eng. research at the <strong>State Key Laboratory of Quantitative Synthetic Biology, Shenzhen Institute of Synthetic Biology (iSynBio), SIAT-CAS / UCAS</strong>, I contributed to and subsequently took over full development of <strong>iSynHub / GPCS (Genetic Parts Calibration System)</strong>—leading the GPCS-Web refactor, maintaining and evolving the core data model and FastAPI retrieval and export services, and building the multi-model tool-calling research assistant from scratch.</p>
+<figure>
+<video controls playsinline preload="none" poster="/blog-assets/be66353920b1d7aeb42d0c17d287e691f96e28ade09bc3fe9a30f668b34cb517.webp" width="1280" height="720" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;">
+  <source src="/blog-assets/bc99a90224c47e7b029862d1fa248f598506f4f14783cbc6e6c9e13b10893c4e.mp4" type="video/mp4" />
+</video>
+<figcaption style="margin-top:8px;color:var(--muted);font-size:13px;">Tracing microplate measurements back to genetic contexts and parts in GPCS.</figcaption>
+</figure>
+<h2 id="modeling-characterization-data-and-preserving-provenance">Modeling Characterization Data and Preserving Provenance</h2>
+<p>We modeled four linked layers in SQLite (<code>GPCS Core</code>).</p>
+<ol>
+<li><strong>Part identity and functional tags</strong> capture canonical sequence annotations and metadata that can expand as researchers characterize new classes of parts.</li>
+<li><strong>Genetic context</strong> records construct architecture, vector backbones, plasmids, and host chassis.</li>
+<li><strong>Characterization experiments and assay protocols</strong> capture experimental conditions, assay workflows, and reference calibrants.</li>
+<li><strong>Individual sample observations and quality flags</strong> preserve per-sample or per-colony readings, including near-zero negative readings after background subtraction, alongside their source quality flags.</li>
+</ol>
+<p>The database described in our submitted manuscript—on which I serve as <strong>sole first author</strong>, currently under expert peer review at <a href="https://www.synbioj.com/en/home/"><em>Synthetic Biology Journal</em></a>—organizes approximately <strong>15,000 resource records</strong> across genetic parts, vector backbones, and plasmids. It includes <strong>1,041 characterized parts</strong> with sequence annotations, functional tags, defined genetic contexts, and experimental measurements. The database registers <strong>9 chassis systems</strong>, with part-level measurements spanning <strong>5 of them</strong>.</p>
+<h2 id="why-individual-observations-matter-in-saccharomyces-cerevisiae">Why Individual Observations Matter in <em>Saccharomyces cerevisiae</em></h2>
+<p>In a <em>S. cerevisiae</em> promoter characterization case study, promoters with very similar condition-level means showed markedly different distributions among individual colonies. Preserving the individual observations and their source quality flags makes this heterogeneity visible in structured exports and lets researchers trace it back to the experiment.</p>
+<h2 id="from-structured-database-to-multi-model-tool-calling-assistant">From Structured Database to Multi-Model Tool-Calling Assistant</h2>
+<p>Over <code>GPCS Core</code>, we provide a typed FastAPI service layer (<code>GPCS-API</code>) consumed by both the refactored web interface (<code>GPCS-Web</code>) and the multi-model research assistant (<code>GPCS-Assistant</code>), so researchers can inspect records, export reproducible data packages, or query evidence using API-hosted or locally deployed models.</p>
+<figure>
+<svg viewBox="0 0 760 392" role="img" aria-label="iSynHub and GPCS system architecture flowchart showing GPCS Assistant and GPCS Web calling GPCS API over GPCS Core SQLite" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-family:Arial,'Microsoft YaHei',sans-serif;">
+  <defs>
+    <marker id="gpcs-arrow-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)" />
+    </marker>
+  </defs>
+  <!-- Top Row: Clients -->
+  <rect x="24" y="20" width="348" height="92" rx="8" fill="var(--bg)" stroke="var(--user)" stroke-width="1.6" />
+  <text x="198" y="47" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Assistant (Built from scratch)</text>
+  <text x="198" y="70" text-anchor="middle" font-size="12" fill="var(--muted)">DeepSeek / GLM APIs + Local Ollama</text>
+  <text x="198" y="92" text-anchor="middle" font-size="12" fill="var(--muted)">SQLite session &amp; draft persistence</text>
+  <rect x="400" y="20" width="336" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+  <text x="568" y="47" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Web (Refactored UI)</text>
+  <text x="568" y="70" text-anchor="middle" font-size="12" fill="var(--muted)">Browse parts, protocols &amp; provenance</text>
+  <text x="568" y="92" text-anchor="middle" font-size="12" fill="var(--muted)">Export structured analysis packages</text>
+  <!-- Arrows: Top -> API -->
+  <line x1="198" y1="112" x2="198" y2="156" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-en)" />
+  <text x="210" y="139" font-size="11.5" fill="var(--muted)">typed tool calls</text>
+  <line x1="568" y1="112" x2="568" y2="156" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-en)" />
+  <text x="580" y="139" font-size="11.5" fill="var(--muted)">HTTP / JSON</text>
+  <!-- Middle Row: FastAPI -->
+  <rect x="88" y="160" width="584" height="70" rx="8" fill="var(--bg)" stroke="var(--user)" stroke-width="1.5" />
+  <text x="380" y="187" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS API (Python / FastAPI)</text>
+  <text x="380" y="211" text-anchor="middle" font-size="12" fill="var(--muted)">Read-only retrieval  •  Protocol &amp; calibration tracing  •  Structured export</text>
+  <!-- Arrow: API -> Core -->
+  <line x1="380" y1="230" x2="380" y2="272" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#gpcs-arrow-en)" />
+  <text x="392" y="256" font-size="11.5" fill="var(--muted)">read-only SQLite queries</text>
+  <!-- Bottom Row: GPCS Core Subgraph -->
+  <rect x="24" y="276" width="712" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+  <text x="380" y="300" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">GPCS Core / iSynHub (SQLite)</text>
+  <rect x="40" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="120.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Part Identity</text>
+  <text x="120.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">&amp; Functional Tags</text>
+  <rect x="213" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="293.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Genetic Context</text>
+  <text x="293.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">Construct &amp; Chassis</text>
+  <rect x="386" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="466.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Assay Protocols</text>
+  <text x="466.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">&amp; Calibration Refs</text>
+  <rect x="559" y="313" width="161" height="45" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2" />
+  <text x="639.5" y="332" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Sample Observations</text>
+  <text x="639.5" y="348" text-anchor="middle" font-size="11" fill="var(--muted)">&amp; Quality Flags</text>
+</svg>
+</figure>
+<ul>
+<li><strong>GPCS API</strong> provides read-only retrieval for genetic parts, experiments, protocols, and calibration references, and exports structured data packages for reproducible downstream analysis in external notebooks.</li>
+<li><strong>GPCS Web</strong> provides the browser interface for exploring parts, assay protocols, and provenance-linked measurements.</li>
+<li><strong>GPCS Assistant</strong> connects API models such as DeepSeek and GLM, as well as local models served by Ollama, to the FastAPI tools. It stores conversation threads and assisted-curation drafts in SQLite so retrieved answers remain linked to underlying protocols and experiments.</li>
+</ul>
+<h2 id="open-challenges-i-want-to-study-in-my-phd">Open Challenges I Want to Study in My PhD</h2>
+<ol>
+<li><strong>Cross-protocol comparability.</strong> A tool-calling model can fetch two records for the same promoter and compare them even when they were collected using different host chassis or incompatible calibration protocols. I want to study how provenance rules can constrain those comparisons.</li>
+<li><strong>Missing evidence and uncertainty.</strong> Both API-hosted and lightweight local models can produce plausible answers when a query falls outside the measured chassis or returns observations flagged for quality. I want to test when assistants should identify a gap, explain a caveat, or abstain.</li>
+<li><strong>Reproducible evaluation as schemas evolve.</strong> I want to design evaluations that test whether assistants use measurement provenance and capture variation among observations as new functional tags and assay types enter the schema.</li>
+</ol>
+<h2 id="source-code-and-contact">Source Code and Contact</h2>
+<p><em>Architecture and source code are public on GitHub; institutional experimental datasets are partially restricted.</em></p>
+<ul>
+<li><a href="https://github.com/dawn5t/GPCS">GPCS Core</a> for data models and search</li>
+<li><a href="https://github.com/dawn5t/GPCS-API">GPCS API</a> for the FastAPI service</li>
+<li><a href="https://github.com/dawn5t/GPCS-Assistant">GPCS Assistant</a> for the multi-model research assistant</li>
+<li><a href="https://github.com/dawn5t/GPCS-Web">GPCS Web</a> for the web interface</li>
+</ul>
+<p>Contact <a href="mailto:tangxuedi24@mails.ucas.ac.cn">Xuedi Tang</a>.</p>
+</div><a class="return-link" href="/blog/">← All writing</a></article></main><footer class="terminal-footer"><span>DAWNIE</span><div class="footer-controls"><a class="language-link" data-language-link href="/zh/blog/isynhub-gpcs-case-study/" lang="zh">中文</a><button type="button" data-theme-toggle data-light-label="Light mode" data-dark-label="Dark mode" aria-label="Dark mode"><span data-theme-label>Dark</span></button><button type="button" data-palette-toggle data-warm-label="Warm" data-cool-label="Cool" data-switch-to-amber="Warm colors" data-switch-to-cobalt="Cool colors" aria-label="Warm colors" hidden>Warm</button><script type="module">var e=document.querySelector(`[data-palette-toggle]`),t=document.querySelector(`[data-site-favicon]`);if(e&&t){let n=document.documentElement,r=matchMedia(`(prefers-color-scheme: dark)`);function i(e,t){let i=n.dataset.palette===`amber`,a=i?`amber`:`cobalt`,o=r.matches?`${a}Dark`:a,s=t.dataset[o],c=i?e.dataset.switchToCobalt:e.dataset.switchToAmber,l=i?e.dataset.coolLabel:e.dataset.warmLabel;s&&t.getAttribute(`href`)!==s&&t.setAttribute(`href`,s),c&&e.setAttribute(`aria-label`,c),l&&(e.textContent=l)}e.hidden=!1,i(e,t),r.addEventListener(`change`,()=>i(e,t)),e.addEventListener(`click`,()=>{let r=n.dataset.palette===`amber`?`cobalt`:`amber`;n.dataset.palette=r;try{localStorage.setItem(`dawnie-palette`,r)}catch{}i(e,t)})}</script><a href="/">Home</a></div></footer></div></body><script type="module">var e=document.querySelector(`[data-theme-toggle]`),t=document.querySelector(`[data-language-link]`);if(e){let t=e.querySelector(`[data-theme-label]`),n=()=>{let n=document.documentElement.dataset.theme===`dark`,r=n?e.dataset.lightLabel??``:e.dataset.darkLabel??``;e.setAttribute(`aria-label`,r),t&&(t.textContent=n?document.documentElement.lang===`zh`?`浅色`:`Light`:document.documentElement.lang===`zh`?`深色`:`Dark`)};n(),e.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme!==`dark`;e?document.documentElement.dataset.theme=`dark`:delete document.documentElement.dataset.theme;try{localStorage.setItem(`dawnie-theme`,e?`dark`:`light`)}catch{}n()})}if(t){let e=()=>{let e=new URL(t.getAttribute(`href`).split(`#`)[0],location.origin);e.hash=location.hash,t.href=e.pathname+e.search+e.hash};e(),window.addEventListener(`popstate`,e),window.addEventListener(`hashchange`,e),document.addEventListener(`blog-filtered`,e),document.addEventListener(`terminal-route`,e)}</script></html>
